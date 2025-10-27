@@ -1,0 +1,115 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 70MB
+  application.name: kreduit-master
+  sql.init.mode: always
+  jpa:
+    defer-datasource-initialization: true
+    hibernate:
+      ddl-auto: update
+  content:
+    s3:
+      access-key: ${SPRING_CONTENT_S3_ACCESS_KEY}
+      secret-key: ${SPRING_CONTENT_S3_SECRET_KEY}
+      endpoint: ${SPRING_CONTENT_S3_ENDPOINT:https://oss-ap-southeast-5.aliyuncs.com}
+      region: ${SPRING_CONTENT_S3_REGION:aws-global}
+      bucket: 'kreduit-dev'
+  mail:
+    host: ${SPRING_MAIL_HOST:}
+    port: ${SPRING_MAIL_PORT:}
+    username: ${SPRING_MAIL_USERNAME:}
+  kafka:
+    bootstrap-servers: "${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  jmx:
+    unique-names: true
+
+server.port: 5002
+auth:
+  access-token:
+    jwt:
+      public.key: classpath:public.pem
+server:
+  error:
+    include-stacktrace: never
+    include-message: ON_PARAM
+    include-binding-errors: ON_PARAM
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE:http://localhost:8761/eureka}
+
+third-party:
+  default-bucket: http-log-dev
+  api:
+    - name: google map api
+      url: http://api.google.com
+      price: 1000
+    - name: openweather
+      url: http://api.openweathermap.org
+      price: 2000
+    - name: postman test
+      url: https://postman-echo.com/post
+      price: 30000
+      bucket: http-log-dev
+    - name: ocr-neo
+      url: ${OCR_NEO_URL}
+      price: 500
+      method: post
+      headers:
+        "WWW-Authenticate": ${OCR_NEO_TOKEN}
+    - name: fr-mcf
+      url: ${FR_MCF_URL}
+      price: 3000
+      method: post
+    - name: fcl-mcf
+      url: ${FCL_MCF_URL}
+      price: 0
+      method: post
+    - name: iluma-data-request
+      url: ${ILUMA_BANK_DATA_REQUESTS_URL}
+      price: 0
+      headers:
+        "x-magic-reply": "COMPLETED_FOUND_MATCH"
+      basic-auth:
+        username: ${ILUMA_BASIC_AUTH_USERNAME}
+    - name: iluma-available-bank-codes
+      url: ${ILUMA_AVAILABLE_BANK_CODES_URL}
+      price: 0
+      method: get
+      basic-auth:
+        username: ${ILUMA_BASIC_AUTH_USERNAME}
+
+otp:
+  sms:
+    mcf-token: "${OTP_MCF_SMS_TOKEN:-}"
+    secret-key-duration: 30m
+    otp-duration: 5m
+    max-per-day: 10
+    bypass: NEVER #ALWAYS, WHITELIST, NEVER
+    whitelist:
+      - "08xxxx"
+      - "089999"
+---
+spring:
+  config:
+    activate:
+      on-profile: debug
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: true
+logging:
+  level:
+    id.kreduit: TRACE
+    kong.unirest.modules.jackson: TRACE
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type: TRACE
+    org.hibernate.orm.jdbc.bind: TRACE
